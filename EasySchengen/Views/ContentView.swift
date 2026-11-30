@@ -20,6 +20,7 @@ struct ContentView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.requestReview) private var requestReview
     @AppStorage("appearanceMode") private var appearanceModeRawValue = AppearanceMode.system.rawValue
+    @AppStorage(HolidaySeason.preferenceKey) private var holidayThemeEnabled = true
 
     @State private var trips: [Trip]
     @State private var snapshot: DashboardSnapshot
@@ -60,6 +61,9 @@ struct ContentView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 40)
+                // Seasonal colors are read from statics, so rebuild the
+                // dashboard when the holiday theme is toggled.
+                .id(isHolidayThemeActive)
             }
             .appBackground()
             .navigationTitle("Easy Schengen")
@@ -112,6 +116,12 @@ struct ContentView: View {
                         Label(mode.title, systemImage: mode.symbol).tag(mode.rawValue)
                     }
                 }
+
+                if HolidaySeason.isInSeason() {
+                    Toggle(isOn: $holidayThemeEnabled.animation(.easeInOut)) {
+                        Label("Holiday theme", systemImage: "snowflake")
+                    }
+                }
             } label: {
                 Image(systemName: appearanceMode.symbol)
                     .frame(width: 34, height: 34)
@@ -146,6 +156,11 @@ struct ContentView: View {
         snapshot = DashboardSnapshot(trips: trips, calendar: .schengen)
     }
 
+    /// Reads the stored toggle so SwiftUI re-renders when it changes.
+    private var isHolidayThemeActive: Bool {
+        holidayThemeEnabled && HolidaySeason.isInSeason()
+    }
+
     private var appearanceMode: AppearanceMode {
         AppearanceMode(rawValue: appearanceModeRawValue) ?? .system
     }
@@ -164,6 +179,15 @@ struct ContentView: View {
 
     private func allowanceHero(summary: SchengenSummary) -> some View {
         VStack(alignment: .leading, spacing: 22) {
+            if isHolidayThemeActive {
+                Label("Happy holidays & safe travels", systemImage: "snowflake")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.festiveGold)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(.white.opacity(0.12), in: Capsule())
+            }
+
             let layout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
                 : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
@@ -228,10 +252,24 @@ struct ContentView: View {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(LinearGradient.hero)
                 .overlay(alignment: .topTrailing) {
-                    Circle()
-                        .fill(.white.opacity(0.08))
-                        .frame(width: 190, height: 190)
-                        .offset(x: 58, y: -82)
+                    if isHolidayThemeActive {
+                        Image(systemName: "snowflake")
+                            .font(.system(size: 150, weight: .thin))
+                            .foregroundStyle(.white.opacity(0.09))
+                            .rotationEffect(.degrees(12))
+                            .offset(x: 40, y: -40)
+                            .accessibilityHidden(true)
+                    } else {
+                        Circle()
+                            .fill(.white.opacity(0.08))
+                            .frame(width: 190, height: 190)
+                            .offset(x: 58, y: -82)
+                    }
+                }
+                .overlay {
+                    if isHolidayThemeActive {
+                        SnowfallView(flakeCount: 26, color: .white)
+                    }
                 }
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
