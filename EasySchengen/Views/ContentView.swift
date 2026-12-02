@@ -7,7 +7,7 @@ private struct DashboardSnapshot {
     let stayContext: CalendarStayContext
     let statistics: TravelStatistics
 
-    init(trips: [Trip], calendar: Calendar, on date: Date = .now) {
+    init(trips: [Trip], calendar: Calendar, on date: Date = AppClock.now) {
         calculator = SchengenCalculator(trips: trips, calendar: calendar)
         summary = calculator.summary(on: date)
         stayContext = calculator.calendarStayContext(on: date)
@@ -24,7 +24,7 @@ struct ContentView: View {
 
     @State private var trips: [Trip]
     @State private var snapshot: DashboardSnapshot
-    @State private var visibleMonth = Date.now
+    @State private var visibleMonth = AppClock.now
     @State private var editorContext: TripEditorContext?
     @State private var tripPendingDeletion: Trip?
     @State private var loadIssue: TripStore.LoadResult?
@@ -331,7 +331,7 @@ struct ContentView: View {
                 Spacer()
 
                 Button {
-                    withAnimation(.easeInOut(duration: 0.25)) { visibleMonth = .now }
+                    withAnimation(.easeInOut(duration: 0.25)) { visibleMonth = AppClock.now }
                 } label: {
                     VStack(spacing: 2) {
                         Text(visibleMonth.formatted(.dateTime.month(.wide)))
@@ -451,6 +451,10 @@ struct ContentView: View {
     private func requestReviewIfNeeded() {
         guard shouldRequestReview else { return }
         shouldRequestReview = false
+        #if DEBUG
+        // Debug builds always show the prompt, which would cover the screen under test.
+        if SeedMode.active != nil { return }
+        #endif
         Task {
             try? await Task.sleep(for: .seconds(0.6))
             requestReview()

@@ -177,7 +177,7 @@ extension LinearGradient {
 enum HolidaySeason {
     static let preferenceKey = "holidayThemeEnabled"
 
-    static func isInSeason(_ date: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func isInSeason(_ date: Date = AppClock.now, calendar: Calendar = .current) -> Bool {
         let components = calendar.dateComponents([.month, .day], from: date)
         switch components.month {
         case 11: return (components.day ?? 0) >= 30

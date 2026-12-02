@@ -3,20 +3,16 @@ import WidgetKit
 
 struct TripCountdownEntry: TimelineEntry {
     let date: Date
-    let nextTrip: Trip?
+    let countdown: TripCountdown?
 }
 
 struct TripCountdownProvider: TimelineProvider {
     private let calendar = Calendar.schengen
 
     func placeholder(in context: Context) -> TripCountdownEntry {
-        TripCountdownEntry(
-            date: .now,
-            nextTrip: Trip(
-                startDate: calendar.date(byAdding: .day, value: 12, to: .now) ?? .now,
-                endDate: calendar.date(byAdding: .day, value: 18, to: .now) ?? .now
-            )
-        )
+        let today = CalendarDay(.now, calendar: calendar)
+        let trip = Trip(start: today.adding(days: 12), end: today.adding(days: 18))
+        return TripCountdownEntry(date: .now, countdown: TripCountdown(trips: [trip], on: today))
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TripCountdownEntry) -> Void) {
@@ -25,21 +21,13 @@ struct TripCountdownProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TripCountdownEntry>) -> Void) {
         let now = Date.now
-        let nextUpdate = calendar.nextDate(
-            after: now,
-            matching: DateComponents(hour: 0, minute: 0),
-            matchingPolicy: .nextTime
-        ) ?? now.addingTimeInterval(60 * 60)
-
+        let nextUpdate = TripCountdown.nextRefresh(after: now, calendar: calendar)
         completion(Timeline(entries: [entry(at: now)], policy: .after(nextUpdate)))
     }
 
     private func entry(at date: Date) -> TripCountdownEntry {
         let today = CalendarDay(date, calendar: calendar)
-        let trip = TripStore.load()
-            .filter { $0.end >= today }
-            .min { $0.start < $1.start }
-        return TripCountdownEntry(date: date, nextTrip: trip)
+        return TripCountdownEntry(date: date, countdown: TripCountdown(trips: TripStore.load(), on: today))
     }
 }
 
@@ -47,26 +35,10 @@ struct TripCountdownWidgetView: View {
     var entry: TripCountdownProvider.Entry
     @Environment(\.widgetFamily) private var family
 
-    private let calendar = Calendar.schengen
-
-    private var today: CalendarDay { CalendarDay(entry.date, calendar: calendar) }
-
-    private var countdown: Int? {
-        entry.nextTrip.map { max(0, today.days(to: $0.start)) }
-    }
-
-    private func remainingDays(for trip: Trip) -> Int {
-        max(1, today.days(to: trip.end) + 1)
-    }
-
-    private func isCurrent(_ trip: Trip) -> Bool {
-        trip.status(on: today) == .current
-    }
-
     var body: some View {
         Group {
-            if let trip = entry.nextTrip, let countdown {
-                countdownContent(trip: trip, days: countdown)
+            if let countdown = entry.countdown {
+                countdownContent(countdown)
             } else {
                 emptyContent
             }
@@ -81,9 +53,9 @@ struct TripCountdownWidgetView: View {
         .foregroundStyle(.white)
     }
 
-    private func countdownContent(trip: Trip, days: Int) -> some View {
-        let current = isCurrent(trip)
-        let displayedDays = current ? remainingDays(for: trip) : days
+    private func countdownContent(_ countdown: TripCountdown) -> some View {
+        let trip = countdown.trip
+        let current = countdown.isCurrent
 
         return VStack(alignment: .leading, spacing: family == .systemSmall ? 4 : 8) {
             HStack {
@@ -98,10 +70,10 @@ struct TripCountdownWidgetView: View {
             Spacer(minLength: 0)
 
             HStack(alignment: .lastTextBaseline, spacing: 6) {
-                Text("\(displayedDays)")
+                Text("\(countdown.days)")
                     .font(.system(size: family == .systemSmall ? 46 : 52, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.7)
-                Text(displayedDays == 1 ? "DAY" : "DAYS")
+                Text(countdown.days == 1 ? "DAY" : "DAYS")
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(.white.opacity(0.75))
             }

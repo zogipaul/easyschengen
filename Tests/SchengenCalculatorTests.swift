@@ -1,19 +1,28 @@
 import XCTest
 
-// Compare the optimized range engine with an independent, enumerated-day oracle.
 final class SchengenCalculatorTests: XCTestCase {
-    func testRegressionChecks() {
+    private let zones = ["Europe/Vienna", "America/New_York", "Asia/Kathmandu", "Pacific/Auckland"]
+
+    /// Runs `body` in every zone with a helper for days relative to 1 February 2024.
+    private func inEveryZone(_ body: (Calendar, (Int) -> Date) -> Void) {
+        for zone in zones {
+            let calendar = Calendar.testing(zone)
+            let base = calendar.date(from: DateComponents(year: 2024, month: 2, day: 1))!
+            XCTContext.runActivity(named: zone) { _ in
+                body(calendar) { calendar.date(byAdding: .day, value: $0, to: base)! }
+            }
+        }
+    }
+
+    // Compare the optimized range engine with an independent, enumerated-day oracle.
+    // The generator is seeded, so a failure is reproducible.
+    func testMatchesDayByDayOracleForRandomTrips() {
         var seed: UInt64 = 20261025
         func random(_ upper: Int) -> Int {
             seed = seed &* 6364136223846793005 &+ 1442695040888963407
             return Int((seed >> 32) % UInt64(upper))
         }
-        var checks = 0
-        for zone in ["Europe/Vienna", "America/New_York", "Asia/Kathmandu", "Pacific/Auckland"] {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = TimeZone(identifier: zone)!
-            let base = calendar.date(from: DateComponents(year: 2024, month: 2, day: 1))!
-            func date(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: base)! }
+        inEveryZone { calendar, date in
             func lastAllowed(_ start: Int, _ days: Set<Int>) -> Date? {
                 var extra = Set<Int>()
                 var last: Int?
@@ -36,41 +45,99 @@ final class SchengenCalculatorTests: XCTestCase {
                     let used = days.filter { $0 >= offset - 179 && $0 <= offset }.count
                     let last = lastAllowed(offset, days)
                     let evaluation = calculator.evaluation(for: date(offset).addingTimeInterval(3600), lastContinuousDay: last)
-                    XCTAssertTrue(evaluation.usedDays == used, "Window mismatch in \(zone)")
-                    XCTAssertTrue(evaluation.isTripDay == days.contains(offset))
-                    XCTAssertTrue(evaluation.canBeSchengenDay == (used + (days.contains(offset) ? 0 : 1) <= 90))
-                    XCTAssertTrue(evaluation.remainingDays == max(0, 90 - used))
+                    XCTAssertEqual(evaluation.usedDays, used)
+                    XCTAssertEqual(evaluation.isTripDay, days.contains(offset))
+                    XCTAssertEqual(evaluation.canBeSchengenDay, used + (days.contains(offset) ? 0 : 1) <= 90)
+                    XCTAssertEqual(evaluation.remainingDays, max(0, 90 - used))
                     let summary = calculator.summary(on: date(offset))
-                    XCTAssertTrue(summary.usedToday == used)
-                    XCTAssertTrue(summary.lastContinuousDay == last, "Continuous stay mismatch in \(zone)")
+                    XCTAssertEqual(summary.usedToday, used)
+                    XCTAssertEqual(summary.lastContinuousDay, last)
                     let searchStart = max(offset, (ranges.map(\.upperBound).max() ?? (offset - 1)) + 1)
                     let next = (searchStart..<(searchStart + 370)).first { candidate in
                         days.union([candidate]).filter { $0 >= candidate - 179 && $0 <= candidate }.count <= 90
                     }
-                    XCTAssertTrue(summary.nextPossibleEntryDate == next.map(date))
+                    XCTAssertEqual(summary.nextPossibleEntryDate, next.map(date))
                     if let first = trips.first {
                         let excludedDays = Set(ranges.dropFirst().flatMap { Array($0) })
-                        XCTAssertTrue(calculator.latestPossibleExit(from: date(offset), excluding: first.id) == lastAllowed(offset, excludedDays))
+                        XCTAssertEqual(calculator.latestPossibleExit(from: date(offset), excluding: first.id), lastAllowed(offset, excludedDays))
                     }
-                    checks += 1
                 }
             }
+        }
+    }
+
+    func testNinetyDaysAreFullAndFreeUpAfter180Days() {
+        inEveryZone { calendar, date in
             let ninety = Trip(startDate: date(0), endDate: date(89), calendar: calendar)
             let full = SchengenCalculator(trips: [ninety, ninety], calendar: calendar)
-            XCTAssertTrue(full.evaluation(for: date(89), lastContinuousDay: nil).usedDays == 90)
-            XCTAssertTrue(full.lastContinuousStayDay(from: date(90)) == nil)
-            XCTAssertTrue(full.lastContinuousStayDay(from: date(180)) == date(269))
-            let month = full.monthDates(containing: date(28)) // Leap February 2024.
-            XCTAssertTrue(month.count % 7 == 0 && month.compactMap { $0 }.count == 29)
-            // Long imports must use bounded memory and retain inclusive counts.
+            XCTAssertEqual(full.evaluation(for: date(89), lastContinuousDay: nil).usedDays, 90)
+            XCTAssertNil(full.lastContinuousStayDay(from: date(90)))
+            XCTAssertEqual(full.lastContinuousStayDay(from: date(180)), date(269))
+        }
+    }
+
+    func testMonthGridCoversLeapFebruaryInFullWeeks() {
+        inEveryZone { calendar, date in
+            let month = SchengenCalculator(trips: [], calendar: calendar).monthDates(containing: date(28))
+            XCTAssertEqual(month.count % 7, 0)
+            XCTAssertEqual(month.compactMap { $0 }.count, 29)
+        }
+    }
+
+    // Long imports must use bounded memory and retain inclusive counts.
+    func testCenturyLongStays() {
+        inEveryZone { calendar, date in
             let long = SchengenCalculator(trips: [Trip(startDate: date(-36500), endDate: date(0), calendar: calendar)], calendar: calendar)
-            XCTAssertTrue(long.summary(on: date(0)).usedToday == 180)
-            XCTAssertTrue(long.summary(on: date(180)).availableToday == 90)
+            XCTAssertEqual(long.summary(on: date(0)).usedToday, 180)
+            XCTAssertEqual(long.summary(on: date(180)).availableToday, 90)
             let expired = SchengenCalculator(trips: [Trip(startDate: date(-36500), endDate: date(-200), calendar: calendar)], calendar: calendar)
             for offset in -24...0 {
                 let expected = max(0, -200 - (offset - 179) + 1)
-                XCTAssertTrue(expired.evaluation(for: date(offset), lastContinuousDay: nil).usedDays == expected)
+                XCTAssertEqual(expired.evaluation(for: date(offset), lastContinuousDay: nil).usedDays, expected)
             }
         }
+    }
+
+    // MARK: Later trips
+    // Regression: the editor accepted 50 days before an already planned 60-day trip
+    // and reported that everything fits, although the later trip then reached 110 days.
+
+    private func laterTrip(pushedBy candidate: Trip, trips: [Trip]) -> Trip? {
+        SchengenCalculator(trips: trips, calendar: .testing()).laterTripPushedOverLimit(by: candidate)
+    }
+
+    func testEarlierTripPushesPlannedTripOverLimit() {
+        let planned = trip("2027-04-01", "2027-05-30")
+        XCTAssertEqual(laterTrip(pushedBy: trip("2027-02-01", "2027-03-22"), trips: [planned]), planned)
+    }
+
+    func testEarlierTripMayFillTheLimitExactly() {
+        let planned = trip("2027-04-01", "2027-05-30") // 60 days
+        XCTAssertNil(laterTrip(pushedBy: trip("2027-02-01", "2027-03-02"), trips: [planned])) // 30 days
+        XCTAssertEqual(laterTrip(pushedBy: trip("2027-02-01", "2027-03-03"), trips: [planned]), planned)
+    }
+
+    func testExitDayCountsFor180Days() {
+        let candidate = trip("2027-01-01", "2027-01-01")
+        let last = candidate.end.adding(days: 179)
+        let inside = Trip(start: last.adding(days: -89), end: last)
+        let outside = Trip(start: last.adding(days: -88), end: last.adding(days: 1))
+        XCTAssertEqual(laterTrip(pushedBy: candidate, trips: [inside]), inside)
+        XCTAssertNil(laterTrip(pushedBy: candidate, trips: [outside]))
+    }
+
+    func testEditedTripIsNotCountedTwice() {
+        let planned = trip("2027-04-01", "2027-05-30")
+        var edited = trip("2027-02-01", "2027-03-22")
+        let trips = [edited, planned]
+        XCTAssertEqual(laterTrip(pushedBy: edited, trips: trips), planned)
+        edited.end = CalendarDay("2027-03-02")
+        XCTAssertNil(laterTrip(pushedBy: edited, trips: trips))
+    }
+
+    func testTripAlreadyOverLimitIsReportedOnlyIfItGetsWorse() {
+        let tooLong = trip("2027-04-01", "2027-07-31") // 122 days
+        XCTAssertNil(laterTrip(pushedBy: trip("2026-06-01", "2026-06-10"), trips: [tooLong]))
+        XCTAssertEqual(laterTrip(pushedBy: trip("2027-03-01", "2027-03-01"), trips: [tooLong]), tooLong)
     }
 }

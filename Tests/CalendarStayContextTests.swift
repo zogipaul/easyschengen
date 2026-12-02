@@ -1,66 +1,74 @@
 import XCTest
 
 final class CalendarStayContextTests: XCTestCase {
-    func testRegressionChecks() {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Vienna")!
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "yyyy-MM-dd"
+    private let calendar = Calendar.testing()
+    private let history = [
+        trip("2026-01-11", "2026-01-29"),
+        trip("2026-03-12", "2026-04-02"),
+        trip("2026-05-03", "2026-06-12"),
+        trip("2026-06-20", "2026-06-26"),
+        trip("2026-08-11", "2026-08-30")
+    ]
+    private let planned = trip("2026-09-17", "2026-10-08")
 
-        func date(_ value: String) -> Date { formatter.date(from: value)! }
-        func trip(_ start: String, _ end: String) -> Trip {
-            Trip(startDate: date(start), endDate: date(end), calendar: calendar)
-        }
-        let history = [
-            trip("2026-01-11", "2026-01-29"),
-            trip("2026-03-12", "2026-04-02"),
-            trip("2026-05-03", "2026-06-12"),
-            trip("2026-06-20", "2026-06-26"),
-            trip("2026-08-11", "2026-08-30")
-        ]
-        let planned = trip("2026-09-17", "2026-10-08")
-        let calculator = SchengenCalculator(trips: history + [planned], calendar: calendar)
+    private func calculator(_ trips: [Trip]) -> SchengenCalculator {
+        SchengenCalculator(trips: trips, calendar: calendar)
+    }
+
+    func testPlannedTripDefinesEntryAndLatestExit() {
+        let calculator = calculator(history + [planned])
         let context = calculator.calendarStayContext(on: date("2026-09-15"))
-        XCTAssertTrue(context.trip?.id == planned.id)
-        XCTAssertTrue(context.entryDate == date("2026-09-17"))
-        XCTAssertTrue(context.latestExitDate == date("2026-10-08"))
-        XCTAssertTrue(calculator.summary(on: date("2026-09-15")).lastContinuousDay == date("2026-10-06"))
-        XCTAssertTrue(calculator.summary(on: date("2026-09-16")).lastContinuousDay == date("2026-10-07"))
-        XCTAssertTrue(calculator.calendarStayContext(on: date("2026-09-16")) == context)
-        XCTAssertTrue(calculator.latestPossibleExit(from: planned.start.date(in: calendar), excluding: planned.id) == context.latestExitDate)
-        XCTAssertTrue(calculator.evaluation(for: date("2026-10-08"), lastContinuousDay: context.latestExitDate).isLastContinuousDay)
-        XCTAssertTrue(!calculator.evaluation(for: date("2026-10-06"), lastContinuousDay: context.latestExitDate).isLastContinuousDay)
+        XCTAssertEqual(context.trip?.id, planned.id)
+        XCTAssertEqual(context.entryDate, date("2026-09-17"))
+        XCTAssertEqual(context.latestExitDate, date("2026-10-08"))
+        XCTAssertEqual(calculator.calendarStayContext(on: date("2026-09-16")), context)
+        XCTAssertEqual(calculator.latestPossibleExit(from: date("2026-09-17"), excluding: planned.id), context.latestExitDate)
+    }
 
-        // A current trip wins over a later trip, regardless of input order.
+    func testHomeForecastStartsTodayInsteadOfAtThePlannedTrip() {
+        let calculator = calculator(history + [planned])
+        XCTAssertEqual(calculator.summary(on: date("2026-09-15")).lastContinuousDay, date("2026-10-06"))
+        XCTAssertEqual(calculator.summary(on: date("2026-09-16")).lastContinuousDay, date("2026-10-07"))
+    }
+
+    func testOnlyTheLatestExitDayIsMarked() {
+        let calculator = calculator(history + [planned])
+        let exit = date("2026-10-08")
+        XCTAssertTrue(calculator.evaluation(for: exit, lastContinuousDay: exit).isLastContinuousDay)
+        XCTAssertFalse(calculator.evaluation(for: date("2026-10-06"), lastContinuousDay: exit).isLastContinuousDay)
+    }
+
+    func testCurrentTripWinsOverLaterTripInAnyInputOrder() {
         let later = trip("2026-12-01", "2026-12-03")
-        let multiple = SchengenCalculator(trips: [later, planned] + history.reversed(), calendar: calendar)
+        let calculator = calculator([later, planned] + history.reversed())
         for day in ["2026-09-17", "2026-09-25", "2026-10-08"] {
-            let current = multiple.calendarStayContext(on: date(day))
-            XCTAssertTrue(current.trip?.id == planned.id)
-            XCTAssertTrue(current.latestExitDate == date("2026-10-08"))
+            let current = calculator.calendarStayContext(on: date(day))
+            XCTAssertEqual(current.trip?.id, planned.id, day)
+            XCTAssertEqual(current.latestExitDate, date("2026-10-08"), day)
         }
-        XCTAssertTrue(multiple.calendarStayContext(on: date("2026-10-09")).trip?.id == later.id)
+        XCTAssertEqual(calculator.calendarStayContext(on: date("2026-10-09")).trip?.id, later.id)
+    }
 
-        // Once all trips have ended, the context returns to today, even if entry is blocked.
-        let blocked = calculator.calendarStayContext(on: date("2026-10-09"))
-        XCTAssertTrue(blocked.trip == nil)
-        XCTAssertTrue(blocked.entryDate == date("2026-10-09"))
-        XCTAssertTrue(blocked.latestExitDate == nil)
+    func testContextReturnsToTodayOnceAllTripsEnded() {
+        let blocked = calculator(history + [planned]).calendarStayContext(on: date("2026-10-09"))
+        XCTAssertNil(blocked.trip)
+        XCTAssertEqual(blocked.entryDate, date("2026-10-09"))
+        XCTAssertNil(blocked.latestExitDate)
+    }
+
+    func testTripWithoutAnyAllowanceHasNoLatestExit() {
         let unavailableTrip = trip("2026-10-09", "2026-10-10")
-        let unavailable = SchengenCalculator(trips: history + [planned, unavailableTrip], calendar: calendar)
-            .calendarStayContext(on: date("2026-10-09"))
-        XCTAssertTrue(unavailable.trip?.id == unavailableTrip.id)
-        XCTAssertTrue(unavailable.latestExitDate == nil)
+        let context = calculator(history + [planned, unavailableTrip]).calendarStayContext(on: date("2026-10-09"))
+        XCTAssertEqual(context.trip?.id, unavailableTrip.id)
+        XCTAssertNil(context.latestExitDate)
+    }
 
-        // With no upcoming trip, the fallback also works across daylight saving time.
-        for trips in [[], history] {
-            let fallback = SchengenCalculator(trips: trips, calendar: calendar)
-                .calendarStayContext(on: date("2026-09-15"))
-            XCTAssertTrue(fallback.trip == nil)
-            XCTAssertTrue(fallback.entryDate == date("2026-09-15"))
-            XCTAssertTrue(fallback.latestExitDate == (trips.isEmpty ? date("2026-12-13") : date("2026-10-06")))
+    func testFallbackWithoutUpcomingTripWorksAcrossDaylightSaving() {
+        for (trips, exit) in [([], "2026-12-13"), (history, "2026-10-06")] {
+            let fallback = calculator(trips).calendarStayContext(on: date("2026-09-15"))
+            XCTAssertNil(fallback.trip)
+            XCTAssertEqual(fallback.entryDate, date("2026-09-15"))
+            XCTAssertEqual(fallback.latestExitDate, date(exit))
         }
     }
 }

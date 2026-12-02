@@ -32,6 +32,7 @@ struct TripEditorView: View {
     @State private var countries: [SchengenCountry]
     @State private var showingDeleteConfirmation = false
     @State private var latestPossibleExit: Date?
+    @State private var laterTripOverLimit: Trip?
 
     private let calendar = Calendar.schengen
 
@@ -41,7 +42,7 @@ struct TripEditorView: View {
         self.onSave = onSave
         self.onDelete = onDelete
         let calendar = Calendar.schengen
-        let initialDate = context.trip?.startDate ?? context.initialStartDate ?? .now
+        let initialDate = context.trip?.startDate ?? context.initialStartDate ?? AppClock.now
         let initialStartDay = calendar.startOfDay(for: initialDate)
         let initialEndDay = calendar.startOfDay(for: context.trip?.endDate ?? initialStartDay)
         _startDate = State(initialValue: initialStartDay)
@@ -88,8 +89,14 @@ struct TripEditorView: View {
                 clampExitDateIfNeeded()
             }
             .onChange(of: existingTrips) { _, _ in refreshAllowance() }
-            .onChange(of: endDate) { _, _ in clampExitDateIfNeeded() }
-            .onAppear { clampExitDateIfNeeded() }
+            .onChange(of: endDate) { _, _ in
+                refreshAllowance()
+                clampExitDateIfNeeded()
+            }
+            .onAppear {
+                refreshAllowance()
+                clampExitDateIfNeeded()
+            }
             .confirmationDialog(
                 "Delete this trip?",
                 isPresented: $showingDeleteConfirmation,
@@ -132,9 +139,9 @@ struct TripEditorView: View {
 
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
 
-            Image(systemName: canSave ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+            Image(systemName: validationMessage == nil ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                 .font(.title2)
-                .foregroundStyle(canSave ? Color.available : Color.lastDay)
+                .foregroundStyle(validationMessage == nil ? Color.available : Color.lastDay)
         }
         .foregroundStyle(.white)
         .padding(20)
@@ -308,12 +315,23 @@ struct TripEditorView: View {
         if isPastLatestExit {
             return "Choose an earlier exit date to stay within the 90/180-day limit."
         }
+        // A warning only: saving stays possible, so a forgotten past stay can
+        // still be recorded and the later trip adjusted afterwards.
+        if let laterTripOverLimit {
+            return "With this trip, your trip starting \(laterTripOverLimit.startDate.formatted(date: .abbreviated, time: .omitted)) would exceed the 90/180-day limit. Shorten one of them."
+        }
         return nil
     }
 
     private func refreshAllowance() {
-        latestPossibleExit = SchengenCalculator(trips: existingTrips, calendar: calendar)
-            .latestPossibleExit(from: startDay, excluding: context.trip?.id)
+        let calculator = SchengenCalculator(trips: existingTrips, calendar: calendar)
+        latestPossibleExit = calculator.latestPossibleExit(from: startDay, excluding: context.trip?.id)
+        laterTripOverLimit = calculator.laterTripPushedOverLimit(by: editedTrip)
+    }
+
+    /// The trip as currently entered. The context ID is the trip's own ID when editing.
+    private var editedTrip: Trip {
+        Trip(id: context.id, startDate: startDay, endDate: endDay, countries: countries, calendar: calendar)
     }
 
     private var latestAvailableExit: Date? {
@@ -337,14 +355,7 @@ struct TripEditorView: View {
 
     private func save() {
         guard canSave else { return }
-        let trip = Trip(
-            id: context.trip?.id ?? UUID(),
-            startDate: startDay,
-            endDate: endDay,
-            countries: countries,
-            calendar: calendar
-        )
-        onSave(trip)
+        onSave(editedTrip)
         dismiss()
     }
 

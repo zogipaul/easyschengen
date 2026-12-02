@@ -6,7 +6,7 @@ import WidgetKit
 
 enum TripStore {
     static let appGroupIdentifier = "group.com.easyschengen.app"
-    private static let storageKey = "easy-schengen.trips"
+    static let storageKey = "easy-schengen.trips"
     /// Raw payloads that could not be fully read. Never overwritten or pruned
     /// automatically, so a decoding bug can always be recovered from.
     static let backupKey = "easy-schengen.trips.unreadable-backups"
@@ -19,7 +19,10 @@ enum TripStore {
     }
 
     private static var sharedDefaults: UserDefaults {
-        UserDefaults(suiteName: appGroupIdentifier) ?? .standard
+        #if DEBUG
+        if let seed = SeedMode.active { return seed.defaults }
+        #endif
+        return UserDefaults(suiteName: appGroupIdentifier) ?? .standard
     }
 
     static func load() -> [Trip] {
@@ -78,6 +81,9 @@ enum TripStore {
     }
 
     private static func migrateStandardDefaultsIfNeeded() {
+        #if DEBUG
+        if SeedMode.active != nil { return }
+        #endif
         guard sharedDefaults.data(forKey: storageKey) == nil,
               let existingData = UserDefaults.standard.data(forKey: storageKey) else {
             return

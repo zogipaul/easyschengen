@@ -39,6 +39,16 @@
                ReferencedContainer = "container:EasySchengen.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "1A00000100000000000000F8"
+               BuildableName = "EasySchengenUITests.xctest"
+               BlueprintName = "EasySchengenUITests"
+               ReferencedContainer = "container:EasySchengen.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

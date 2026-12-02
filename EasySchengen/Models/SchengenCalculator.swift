@@ -88,6 +88,27 @@ struct SchengenCalculator {
         ).lastContinuousStayDay(from: entryDate)
     }
 
+    /// The first later trip that `candidate` would push over 90 days. `latestPossibleExit`
+    /// only looks back from the stay itself, so it cannot see this. A trip that is over the
+    /// limit even without `candidate` counts only if `candidate` makes it worse.
+    func laterTripPushedOverLimit(by candidate: Trip) -> Trip? {
+        let others = trips.filter { $0.id != candidate.id }
+        let without = SchengenCalculator(trips: others, calendar: calendar)
+        let with = SchengenCalculator(trips: others + [candidate], calendar: calendar)
+        // The exit day leaves the 180-day window 180 days later.
+        let lastAffectedDay = candidate.end.ordinal + 179
+
+        for day in (candidate.end.ordinal + 1)...lastAffectedDay where without.isTripDay(day) {
+            let used = with.usedDays(endingOn: day)
+            if used > 90, used > without.usedDays(endingOn: day) {
+                return others
+                    .filter { $0.contains(CalendarDay(ordinal: day)) }
+                    .min { $0.start < $1.start }
+            }
+        }
+        return nil
+    }
+
     func nextPossibleEntryDate(after latestTripEnd: Date?, today: Date) -> Date? {
         let searchBase: Date
         if let latestTripEnd = latestTripEnd, latestTripEnd >= today {

@@ -11,6 +11,7 @@ Easy Schengen is a small SwiftUI iOS app for planning Schengen travel under the 
 - Count travel days inclusively, matching Schengen day counting.
 - Show used days, available days today, and the last day available if staying continuously from today.
 - Render a month calendar with trip days, available days, blocked days, and today. The latest-exit marker uses the current trip, otherwise the next planned trip, and falls back to entry today when neither exists.
+- Warn in the trip editor when a new or changed trip would push a later trip over the limit. Saving stays possible, so forgotten past stays can still be recorded.
 - Show the entry date behind the calendar and trip-editor allowance checks; label the separate home-screen forecast as a continuous stay from today.
 - Save trips locally in an App Group shared by the app and widget. Trips are stored as calendar days (`yyyy-MM-dd`), so they keep their dates when the device changes time zone. Older payloads (instants plus one optional country) are migrated on first load.
 - If stored data cannot be read, readable trips are still shown, the original bytes are kept under `easy-schengen.trips.unreadable-backups`, and the user sees a warning instead of silently losing data.
@@ -24,18 +25,39 @@ This workspace was created with the active developer directory pointing at Comma
 
 ## Tests
 
-The `EasySchengenTests` unit-test target (part of the shared scheme, so ⌘U works in Xcode) covers the calculator against an independent day-by-day oracle in four time zones, calendar stay context, statistics, storage migration, time-zone independence and recovery from unreadable data.
+Run everything that must pass before a change lands:
+
+```sh
+./scripts/qa.sh              # project checks, unit tests, UI tests, Release build
+./scripts/qa.sh --fast       # project checks and unit tests only
+./scripts/qa.sh --benchmark  # everything, then the calculator benchmark
+```
+
+GitHub Actions runs the same script for every pull request and every push to `main` (`.github/workflows/qa.yml`). The script creates its own simulator, "EasySchengen Tests"; override it with `QA_DESTINATION`. ⌘U in Xcode runs the unit and UI tests.
+
+- **Unit tests** (`Tests/`) cover the calculator against an independent day-by-day oracle in four time zones, calendar stay context, statistics, the widget countdown, every released storage format and recovery from unreadable data.
+- **UI tests** (`UITests/`) add, edit, cancel and delete trips, relaunch the app, and check the allowance limits, the data warning and the German interface.
+- **Project checks** (`scripts/check-project.py`) fail when app and widget versions differ, a Swift file belongs to no target, or a text has no German translation.
+
+**Every bug fix comes with a test that fails without the fix.** When the storage format changes, add a test with a payload from the previous version.
+
+### Start with test data
+
+Debug builds can start with known trips on a fixed day. Seeded launches use separate storage and never touch real trips:
+
+```
+-seedScenario limitReached -seedDate 2026-10-25
+```
+
+Add the arguments under Product → Scheme → Edit Scheme → Run → Arguments. Scenarios: `empty`, `typical`, `currentTrip`, `limitReached`, `fullTripPlanned`, `unreadableData` (see `EasySchengen/Models/SeedMode.swift`). `-seedKeepsData YES` keeps the trips of the previous seeded launch.
+
+### Before each release, by hand
+
+On a real iPhone: update from the App Store version with existing trips, check that they are all there, and check the Home Screen widget.
 
 The country list follows the [Council of the EU's Schengen membership list](https://www.consilium.europa.eu/en/policies/schengen-area/) (29 countries, checked 25 October 2026).
 
-## QA and performance checks
-
-Run the test target on a simulator (override the device with `QA_DESTINATION`), optionally followed by the calculator benchmark:
-
-```sh
-./scripts/qa.sh
-./scripts/qa.sh --benchmark
-```
+## Performance checks
 
 The benchmark compiles with `-O` and measures calculator construction, dashboard summaries, a month of day evaluations and ten editor forecasts, averaged over ten iterations. On the development Mac on 25 October 2026, the 100-trip fixture went from **23.1 ms to 4.7–5.4 ms** per workload. These are local model timings, not device frame-rate measurements. The century-long stress fixture went from 231.6 ms to 0.5–0.9 ms; independent inclusive-range checks also caught an old day-enumeration error across historical time-zone changes. Since switching to calendar-day ordinals (26 October 2026), both fixtures take about 0.25 ms.
 

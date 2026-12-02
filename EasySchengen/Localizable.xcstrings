@@ -741,10 +741,24 @@
       }
     },
     "Happy holidays & safe travels" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frohe Feiertage & gute Reise"
+          }
+        }
+      }
     },
     "Holiday theme" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feiertagsdesign"
+          }
+        }
+      }
     },
     "If you continue your stay today" : {
       "localizations" : {
@@ -1402,6 +1416,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geplante Reise"
+          }
+        }
+      }
+    },
+    "With this trip, your trip starting %@ would exceed the 90/180-day limit. Shorten one of them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dieser Reise würde deine Reise ab %@ die 90/180-Tage-Grenze überschreiten. Kürze eine der beiden."
           }
         }
       }

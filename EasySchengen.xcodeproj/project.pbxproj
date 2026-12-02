@@ -33,6 +33,15 @@
 		1A00000100000000000000D5 /* TripStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000010000000000000017 /* TripStore.swift */; };
 		1A00000100000000000000D6 /* SchengenCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000010000000000000018 /* SchengenCalculator.swift */; };
 		1A00000100000000000000D7 /* TravelStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000001000000000000001F /* TravelStatistics.swift */; };
+		1A0000010000000000000110 /* SeedMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F0 /* SeedMode.swift */; };
+		1A0000010000000000000111 /* SeedMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F0 /* SeedMode.swift */; };
+		1A0000010000000000000112 /* SeedMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F0 /* SeedMode.swift */; };
+		1A0000010000000000000113 /* TripCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F1 /* TripCountdown.swift */; };
+		1A0000010000000000000114 /* TripCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F1 /* TripCountdown.swift */; };
+		1A0000010000000000000115 /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F2 /* TestSupport.swift */; };
+		1A0000010000000000000116 /* TripCountdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F3 /* TripCountdownTests.swift */; };
+		1A0000010000000000000117 /* SeedScenarioTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F4 /* SeedScenarioTests.swift */; };
+		1A0000010000000000000118 /* EasySchengenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000100000000000000F5 /* EasySchengenUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,6 +51,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 1A0000010000000000000041;
 			remoteInfo = EasySchengenWidget;
+		};
+		1A00000100000000000000FF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A0000010000000000000060 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A0000010000000000000040;
+			remoteInfo = EasySchengen;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -84,6 +100,13 @@
 		1A00000100000000000000C2 /* SchengenCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchengenCalculatorTests.swift; sourceTree = "<group>"; };
 		1A00000100000000000000C3 /* TravelStatisticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelStatisticsTests.swift; sourceTree = "<group>"; };
 		1A00000100000000000000C4 /* TripStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripStoreTests.swift; sourceTree = "<group>"; };
+		1A00000100000000000000F0 /* SeedMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedMode.swift; sourceTree = "<group>"; };
+		1A00000100000000000000F1 /* TripCountdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCountdown.swift; sourceTree = "<group>"; };
+		1A00000100000000000000F2 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		1A00000100000000000000F3 /* TripCountdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCountdownTests.swift; sourceTree = "<group>"; };
+		1A00000100000000000000F4 /* SeedScenarioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedScenarioTests.swift; sourceTree = "<group>"; };
+		1A00000100000000000000F5 /* EasySchengenUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasySchengenUITests.swift; sourceTree = "<group>"; };
+		1A00000100000000000000F6 /* EasySchengenUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasySchengenUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +131,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1A00000100000000000000FA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -117,6 +147,7 @@
 				1A0000010000000000000031 /* EasySchengen */,
 				1A0000010000000000000034 /* EasySchengenWidget */,
 				1A00000100000000000000C5 /* Tests */,
+				1A00000100000000000000F7 /* UITests */,
 				1A0000010000000000000035 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -141,6 +172,8 @@
 				1A0000010000000000000017 /* TripStore.swift */,
 				1A0000010000000000000018 /* SchengenCalculator.swift */,
 				1A000001000000000000001F /* TravelStatistics.swift */,
+				1A00000100000000000000F1 /* TripCountdown.swift */,
+				1A00000100000000000000F0 /* SeedMode.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -174,6 +207,7 @@
 				1A0000010000000000000010 /* EasySchengen.app */,
 				1A000001000000000000001A /* EasySchengenWidget.appex */,
 				1A00000100000000000000C0 /* EasySchengenTests.xctest */,
+				1A00000100000000000000F6 /* EasySchengenUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -185,8 +219,19 @@
 				1A00000100000000000000C2 /* SchengenCalculatorTests.swift */,
 				1A00000100000000000000C3 /* TravelStatisticsTests.swift */,
 				1A00000100000000000000C4 /* TripStoreTests.swift */,
+				1A00000100000000000000F3 /* TripCountdownTests.swift */,
+				1A00000100000000000000F4 /* SeedScenarioTests.swift */,
+				1A00000100000000000000F2 /* TestSupport.swift */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		1A00000100000000000000F7 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				1A00000100000000000000F5 /* EasySchengenUITests.swift */,
+			);
+			path = UITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -244,6 +289,23 @@
 			productReference = 1A00000100000000000000C0 /* EasySchengenTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		1A00000100000000000000F8 /* EasySchengenUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A00000100000000000000FB /* Build configuration list for PBXNativeTarget "EasySchengenUITests" */;
+			buildPhases = (
+				1A00000100000000000000F9 /* Sources */,
+				1A00000100000000000000FA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1A00000100000000000000FE /* PBXTargetDependency */,
+			);
+			name = EasySchengenUITests;
+			productName = EasySchengenUITests;
+			productReference = 1A00000100000000000000F6 /* EasySchengenUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -262,6 +324,10 @@
 					};
 					1A00000100000000000000E0 = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					1A00000100000000000000F8 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 1A0000010000000000000040;
 					};
 				};
 			};
@@ -282,6 +348,7 @@
 				1A0000010000000000000040 /* EasySchengen */,
 				1A0000010000000000000041 /* EasySchengenWidget */,
 				1A00000100000000000000E0 /* EasySchengenTests */,
+				1A00000100000000000000F8 /* EasySchengenUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -320,6 +387,7 @@
 				1A0000010000000000000007 /* TripStore.swift in Sources */,
 				1A0000010000000000000008 /* SchengenCalculator.swift in Sources */,
 				1A000001000000000000000E /* TravelStatistics.swift in Sources */,
+				1A0000010000000000000110 /* SeedMode.swift in Sources */,
 				1A00000100000000000000B0 /* DashboardCards.swift in Sources */,
 				1A00000100000000000000B1 /* TripList.swift in Sources */,
 			);
@@ -332,6 +400,8 @@
 				1A000001000000000000000A /* EasySchengenWidget.swift in Sources */,
 				1A000001000000000000000B /* Trip.swift in Sources */,
 				1A000001000000000000000C /* TripStore.swift in Sources */,
+				1A0000010000000000000111 /* SeedMode.swift in Sources */,
+				1A0000010000000000000113 /* TripCountdown.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -347,6 +417,19 @@
 				1A00000100000000000000D5 /* TripStore.swift in Sources */,
 				1A00000100000000000000D6 /* SchengenCalculator.swift in Sources */,
 				1A00000100000000000000D7 /* TravelStatistics.swift in Sources */,
+				1A0000010000000000000112 /* SeedMode.swift in Sources */,
+				1A0000010000000000000114 /* TripCountdown.swift in Sources */,
+				1A0000010000000000000115 /* TestSupport.swift in Sources */,
+				1A0000010000000000000116 /* TripCountdownTests.swift in Sources */,
+				1A0000010000000000000117 /* SeedScenarioTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A00000100000000000000F9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A0000010000000000000118 /* EasySchengenUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -357,6 +440,11 @@
 			isa = PBXTargetDependency;
 			target = 1A0000010000000000000041 /* EasySchengenWidget */;
 			targetProxy = 1A0000010000000000000080 /* PBXContainerItemProxy */;
+		};
+		1A00000100000000000000FE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A0000010000000000000040 /* EasySchengen */;
+			targetProxy = 1A00000100000000000000FF /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -540,11 +628,11 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = EasySchengenWidget/EasySchengenWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = XPBXXT8W37;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = EasySchengenWidget/Info.plist;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.easyschengen.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -561,11 +649,11 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = EasySchengenWidget/EasySchengenWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = XPBXXT8W37;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = EasySchengenWidget/Info.plist;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.easyschengen.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -580,10 +668,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = XPBXXT8W37;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.easyschengen.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -596,15 +684,49 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = XPBXXT8W37;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.easyschengen.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		1A00000100000000000000FC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XPBXXT8W37;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.easyschengen.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = EasySchengen;
+			};
+			name = Debug;
+		};
+		1A00000100000000000000FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XPBXXT8W37;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.easyschengen.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = EasySchengen;
 			};
 			name = Release;
 		};
@@ -643,6 +765,15 @@
 			buildConfigurations = (
 				1A00000100000000000000E4 /* Debug */,
 				1A00000100000000000000E5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1A00000100000000000000FB /* Build configuration list for PBXNativeTarget "EasySchengenUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A00000100000000000000FC /* Debug */,
+				1A00000100000000000000FD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
