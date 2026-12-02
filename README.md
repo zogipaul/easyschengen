@@ -35,6 +35,12 @@ Run everything that must pass before a change lands:
 
 GitHub Actions runs the same script for every pull request and every push to `main` (`.github/workflows/qa.yml`). The script creates its own simulator, "EasySchengen Tests"; override it with `QA_DESTINATION`. ⌘U in Xcode runs the unit and UI tests.
 
+To run `--fast` automatically before every push, activate the hook once per clone. A failing check stops the push; `git push --no-verify` skips it.
+
+```sh
+git config core.hooksPath .githooks
+```
+
 - **Unit tests** (`Tests/`) cover the calculator against an independent day-by-day oracle in four time zones, calendar stay context, statistics, the widget countdown, every released storage format and recovery from unreadable data.
 - **UI tests** (`UITests/`) add, edit, cancel and delete trips, relaunch the app, and check the allowance limits, the data warning and the German interface.
 - **Project checks** (`scripts/check-project.py`) fail when app and widget versions differ, a Swift file belongs to no target, or a text has no German translation.

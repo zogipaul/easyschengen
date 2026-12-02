@@ -47,7 +47,9 @@ with tempfile.TemporaryDirectory() as folder:
     catalog = pathlib.Path(folder) / CATALOG.name
     shutil.copy(CATALOG, catalog)
     if len(sys.argv) > 1:
-        strings = [str(path) for path in pathlib.Path(sys.argv[1]).rglob("*.stringsdata")]
+        # Reused build folders still contain the texts of deleted source files.
+        sources = {path.stem for path in ROOT.glob("EasySchengen*/**/*.swift")}
+        strings = [str(path) for path in pathlib.Path(sys.argv[1]).rglob("*.stringsdata") if path.stem in sources]
         if not strings:
             sys.exit(f"No .stringsdata files in {sys.argv[1]}, build first")
         command = ["xcrun", "xcstringstool", "sync", str(catalog), "--skip-marking-strings-stale"]

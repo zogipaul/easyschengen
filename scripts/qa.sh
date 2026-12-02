@@ -41,8 +41,10 @@ echo "== Project checks"
 ./scripts/check-project.py
 
 test_options=()
+derived_data="$qa_dir/derived-data"
 if [[ "$mode" == "--fast" ]]; then
     echo "== Unit tests"
+    derived_data="$PWD/DerivedData/qa-fast" # Kept (and ignored by Git), so only changes are rebuilt.
     test_options+=(-only-testing:EasySchengenTests)
 else
     echo "== Unit and UI tests"
@@ -54,7 +56,7 @@ if ! xcodebuild test \
     -project EasySchengen.xcodeproj \
     -scheme EasySchengen \
     -destination "$destination" \
-    -derivedDataPath "$qa_dir/derived-data" \
+    -derivedDataPath "$derived_data" \
     -resultBundlePath "$results" \
     -parallel-testing-enabled NO \
     -quiet \
@@ -70,7 +72,7 @@ for failure in json.load(sys.stdin).get("testFailures", []):
 fi
 
 echo "== Texts used in code are translated"
-./scripts/check-project.py "$qa_dir/derived-data"
+./scripts/check-project.py "$derived_data"
 
 if [[ "$mode" != "--fast" ]]; then
     echo "== Release build"
