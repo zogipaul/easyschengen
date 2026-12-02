@@ -1,5 +1,5 @@
 #!/bin/bash
-# Everything that must pass before a change lands. GitHub Actions runs the same script.
+# Everything that must pass before a release. The pre-push hook runs --fast.
 #
 #   ./scripts/qa.sh              project checks, unit tests, UI tests, Release build
 #   ./scripts/qa.sh --fast       project checks and unit tests only

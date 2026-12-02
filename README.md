@@ -25,7 +25,7 @@ This workspace was created with the active developer directory pointing at Comma
 
 ## Tests
 
-Run everything that must pass before a change lands:
+All tests run locally. Run everything before a release and after larger UI changes:
 
 ```sh
 ./scripts/qa.sh              # project checks, unit tests, UI tests, Release build
@@ -33,9 +33,9 @@ Run everything that must pass before a change lands:
 ./scripts/qa.sh --benchmark  # everything, then the calculator benchmark
 ```
 
-GitHub Actions runs the same script for every pull request and every push to `main` (`.github/workflows/qa.yml`). The script creates its own simulator, "EasySchengen Tests"; override it with `QA_DESTINATION`. ⌘U in Xcode runs the unit and UI tests.
+The script creates its own simulator, "EasySchengen Tests"; override it with `QA_DESTINATION`. ⌘U in Xcode runs the unit and UI tests.
 
-To run `--fast` automatically before every push, activate the hook once per clone. A failing check stops the push; `git push --no-verify` skips it.
+To run `--fast` automatically before every push, activate the hook once per clone. A failing check stops the push; `git push --no-verify` skips it. The hook does not run the UI tests or the Release build.
 
 ```sh
 git config core.hooksPath .githooks
@@ -59,7 +59,7 @@ Add the arguments under Product → Scheme → Edit Scheme → Run → Arguments
 
 ### Before each release, by hand
 
-On a real iPhone: update from the App Store version with existing trips, check that they are all there, and check the Home Screen widget.
+Run `./scripts/qa.sh`. Then, on a real iPhone: update from the App Store version with existing trips, check that they are all there, and check the Home Screen widget.
 
 The country list follows the [Council of the EU's Schengen membership list](https://www.consilium.europa.eu/en/policies/schengen-area/) (29 countries, checked 25 October 2026).
 
